@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Voice – Anonymous Complaints</title>
+
+<style>
+:root {
+    --bg:#f6f7fb;
+    --card:#fff;
+    --tx:#1b1f2a;
+    --mu:#667;
+    --pr:#4f46e5;
+    --bd:#e3e6ef;
+    --ok:#16a34a;
+    --wa:#d97706;
+    --er:#dc2626;
+}
+
+@media(prefers-color-scheme:dark) {
+    :root {
+        --bg:#0f1117;
+        --card:#181b25;
+        --tx:#e8eaf2;
+        --mu:#9aa;
+        --bd:#2a2f3d;
+    }
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    font:15px system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--tx);
+}
+
+header {
+    padding:18px 20px;
+    display:flex;
+    gap:14px;
+    align-items:center;
+    flex-wrap:wrap;
+    max-width:960px;
+    margin:auto;
+}
+
+h1 {
+    font-size:20px;
+    margin:0;
+    flex:1;
+}
+
+nav button {
+    background:none;
+    border:0;
+    color:var(--mu);
+    padding:8px 12px;
+    cursor:pointer;
+    font:inherit;
+    border-radius:8px;
+}
+
+nav button.on {
+    background:var(--pr);
+    color:#fff;
+}
+
+main {
+    max-width:960px;
+    margin:auto;
+    padding:0 20px 40px;
+}
+
+.card {
+    background:var(--card);
+    border:1px solid var(--bd);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:14px;
+}
+
+select,textarea,input {
+    width:100%;
+    padding:10px;
+    border:1px solid var(--bd);
+    border-radius:8px;
+    background:var(--bg);
+    color:var(--tx);
+    font:inherit;
+    margin:6px 0 12px;
+}
+
+button.p {
+    background:var(--pr);
+    color:#fff;
+    border:0;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font:inherit;
+}
+
+button.p:hover {
+    opacity:.88;
+}
+
+.tag {
+    font-size:12px;
+    padding:2px 8px;
+    border-radius:99px;
+    border:1px solid var(--bd);
+    margin-right:6px;
+    display:inline-block;
+    margin-bottom:5px;
+}
+
+.HIGH,.overdue {
+    color:var(--er);
+}
+
+.MEDIUM,.IN_PROGRESS {
+    color:var(--wa);
+}
+
+.RESOLVED {
+    color:var(--ok);
+}
+
+.PENDING {
+    color:var(--wa);
+}
+
+.mu {
+    color:var(--mu);
+    font-size:13px;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:10px;
+}
+
+.stat {
+    text-align:center;
+}
+
+.stat b {
+    font-size:26px;
+    display:block;
+}
+
+.bar {
+    height:8px;
+    background:var(--pr);
+    border-radius:4px;
+    margin:3px 0 8px;
+}
+
+.tl {
+    border-left:2px solid var(--bd);
+    padding-left:12px;
+    margin:10px 0;
+}
+
+.tl div {
+    margin-bottom:12px;
+}
+
+.row {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.row>* {
+    flex:1;
+    min-width:120px;
+}
+
+.hide {
+    display:none;
+}
+
+.section-title {
+    margin-bottom:8px;
+}
+
+.empty {
+    text-align:center;
+    padding:25px;
+    color:var(--mu);
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎓 Campus Voice
+        <span class="mu">— speak up, stay anonymous</span>
+    </h1>
+
+    <nav id="nav">
+        <button data-v="submit" class="on">Report</button>
+        <button data-v="track">Track</button>
+        <button data-v="feed">Community</button>
+        <button data-v="admin">Admin</button>
+    </nav>
+</header>
+
+<main>
+
+<!-- REPORT SECTION -->
+
+<section id="submit">
+    <div class="card">
+        <b>Submit a complaint</b>
+
+        <p class="mu">
+            No name or email is requested.
+            Your complaint is submitted anonymously.
+        </p>
+
+        <label>Category</label>
+        <select id="cat"></select>
+
+        <label>Describe the problem</label>
+        <textarea
+            id="desc"
+            rows="5"
+            maxlength="1000"
+            placeholder="Where, what, since when…">
+        </textarea>
+
+        <button class="p" onclick="submitC()">
+            Submit anonymously
+        </button>
+
+        <div id="res"></div>
+    </div>
+</section>
+
+
+<!-- TRACK SECTION -->
+
+<section id="track" class="hide">
+    <div class="card">
+        <b>Track your complaint</b>
+
+        <p class="mu">
+            Enter your complaint ID to check its status
+            and progress updates.
+        </p>
+
+        <input
+            id="tid"
+            placeholder="CMP-XXXXXX">
+
+        <button class="p" onclick="track()">
+            Track
+        </button>
+
+        <div id="tres"></div>
+    </div>
+</section>
+
+
+<!-- PUBLIC COMMUNITY SECTION -->
+
+<section id="feed" class="hide">
+
+    <div class="card">
+        <b>Community Issues</b>
+
+        <p class="mu">
+            Everyone can view all submitted complaints,
+            their current status and all progress updates.
+            Only the Admin can change complaint statuses.
+        </p>
+
+        <button class="p" onclick="feed()">
+            Refresh Complaints
+        </button>
+    </div>
+
+    <div id="fl"></div>
+
+</section>
+
+
+<!-- ADMIN SECTION -->
+
+<section id="admin" class="hide">
+
+    <div id="login" class="card">
+        <b>Admin Login</b>
+
+        <p class="mu">
+            Only the authorised Admin can update complaint
+            statuses and add progress remarks.
+        </p>
+
+        <input
+            id="pw"
+            type="password"
+            placeholder="Enter Admin password">
+
+        <button class="p" onclick="login()">
+            Login
+        </button>
+    </div>
+
+
+    <div id="dash" class="hide">
+
+        <div id="stats" class="grid"></div>
+
+        <div class="card" id="bars"></div>
+
+        <div class="row">
+
+            <select id="fs" onchange="load()">
+                <option value="">All statuses</option>
+                <option value="PENDING">PENDING</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+            </select>
+
+            <select id="fc" onchange="load()"></select>
+
+        </div>
+
+        <button class="p" onclick="logout()">
+            Logout
+        </button>
+
+        <div id="al"></div>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<script>
+
+// BASIC HELPERS
+
+const $ = id => document.getElementById(id);
+
+const E = s => String(s).replace(/[&<>"]/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;'
+}[c]));
+
+
+// COMPLAINT CATEGORIES
+
+const CATS = {
+    CLASSROOM:'Classroom',
+    HOSTEL:'Hostel',
+    CLEANLINESS:'Cleanliness',
+    DRINKING_WATER:'Drinking Water',
+    CANTEEN:'Canteen',
+    INTERNET:'Internet',
+    OTHER:'Other'
+};
+
+
+// ADMIN SESSION
+
+let tok = sessionStorage.t || '';
+
+
+// LOAD CATEGORY OPTIONS
+
+$('cat').innerHTML =
+    Object.entries(CATS)
+    .map(([k,v]) => `<option value="${k}">${v}</option>`)
+    .join('');
+
+$('fc').innerHTML =
+    '<option value="">All categories</option>' +
+    $('cat').innerHTML;
+
+
+// API CONNECTION
+
+async function api(u,d) {
+
+    const r = await fetch(u, {
+        method: d ? 'POST' : 'GET',
+
+        headers: {
+            'X-Token':tok,
+            'Content-Type':'application/x-www-form-urlencoded'
+        },
+
+        body: d ? new URLSearchParams(d) : undefined
+    });
+
+    const j = await r.json();
+
+    if (!r.ok) {
+        throw Error(j.error || 'Request failed');
+    }
+
+    return j;
+}
+
+
+// DATE FORMAT
+
+const T = t => new Date(Number(t)).toLocaleString();
+
+
+// DISPLAY COMPLAINT TIMELINE
+
+function tl(c) {
+
+    return `<div class="tl">
+        ${c.timeline.map(t => `
+            <div>
+                <b class="${E(t.status)}">
+                    ${E(t.status.replace('_',' '))}
+                </b>
+
+                <span class="mu">
+                    ${T(t.t)}
+                </span>
+
+                <br>
+
+                ${E(t.note)}
+            </div>
+        `).join('')}
+    </div>`;
+}
+
+
+// COMPLAINT HEADING
+
+function head(c) {
+
+    return `
+        <span class="tag">${E(c.id)}</span>
+
+        <span class="tag">${E(c.category)}</span>
+
+        <span class="tag ${E(c.priority)}">
+            ${E(c.priority)}
+        </span>
+
+        <span class="tag ${E(c.status)}">
+            ${E(c.status.replace('_',' '))}
+        </span>
+
+        ${c.overdue
+            ? '<span class="tag overdue">Overdue</span>'
+            : ''
+        }
+    `;
+}
+
+
+// NAVIGATION
+
+document.querySelectorAll('nav button').forEach(b => {
+
+    b.onclick = () => {
+
+        document.querySelectorAll('nav button')
+            .forEach(x => x.classList.toggle('on',x === b));
+
+        document.querySelectorAll('main section')
+            .forEach(s => s.classList.toggle('hide',s.id !== b.dataset.v));
+
+        if (b.dataset.v === 'feed') {
+            feed();
+        }
+
+        if (b.dataset.v === 'admin' && tok) {
+            load();
+        }
+    };
+
+});
+
+
+// SUBMIT COMPLAINT
+
+async function submitC() {
+
+    try {
+
+        const c = await api('/api/complaints', {
+            category:$('cat').value,
+            description:$('desc').value
+        });
+
+        $('desc').value = '';
+
+        $('res').innerHTML = `
+            <div class="card">
+
+                <b>Complaint Submitted Successfully ✅</b>
+
+                <p>Your complaint ID:</p>
+
+                <b style="font-size:20px">
+                    ${E(c.id)}
+                </b>
+
+                <p class="mu">
+                    Save this complaint ID to track your complaint.
+                </p>
+
+                <p>
+                    Priority: ${E(c.priority)}
+                    · Target resolution: ${E(c.slaHours)} hours
+                </p>
+
+            </div>
+        `;
+
+    } catch(e) {
+
+        $('res').innerHTML =
+            `<p class="HIGH">${E(e.message)}</p>`;
+
+    }
+
+}
+
+
+// TRACK COMPLAINT
+
+async function track() {
+
+    try {
+
+        const c = await api(
+            '/api/track?id=' +
+            encodeURIComponent($('tid').value)
+        );
+
+        $('tres').innerHTML = `
+            <div class="card">
+
+                ${head(c)}
+
+                <p>${E(c.description)}</p>
+
+                <b>Complaint Progress History</b>
+
+                ${tl(c)}
+
+            </div>
+        `;
+
+    } catch(e) {
+
+        $('tres').innerHTML =
+            `<p class="HIGH">${E(e.message)}</p>`;
+
+    }
+
+}
+
+
+// PUBLIC COMMUNITY FEED
+// Everyone can view complaints and their complete timelines.
+
+async function feed() {
+
+    try {
+
+        const l = await api('/api/feed');
+
+        $('fl').innerHTML = l.map(c => `
+
+            <div class="card">
+
+                ${head(c)}
+
+                <p>${E(c.description)}</p>
+
+                <b class="section-title">
+                    Progress Updates
+                </b>
+
+                ${tl(c)}
+
+                <p class="mu">
+                    👍 ${c.upvotes} people marked this as a similar issue.
+                </p>
+
+                <button class="p"
+                    onclick="up('${c.id}')">
+                    👍 Me too (${c.upvotes})
+                </button>
+
+            </div>
+
+        `).join('') || `
+            <div class="card empty">
+                No complaints have been submitted yet.
+            </div>
+        `;
+
+    } catch(e) {
+
+        $('fl').innerHTML = `
+            <div class="card">
+                <p class="HIGH">
+                    Could not load complaints: ${E(e.message)}
+                </p>
+            </div>
+        `;
+
+    }
+
+}
+
+
+// ME TOO / UPVOTE
+
+async function up(id) {
+
+    try {
+
+        const v = JSON.parse(localStorage.v || '[]');
+
+        if (v.includes(id)) {
+            return alert('You have already added Me too.');
+        }
+
+        await api('/api/upvote', {id});
+
+        localStorage.v = JSON.stringify([...v,id]);
+
+        feed();
+
+    } catch(e) {
+
+        alert(e.message);
+
+    }
+
+}
+
+
+// ADMIN LOGIN
+
+async function login() {
+
+    try {
+
+        const result = await api('/api/admin/login', {
+            password:$('pw').value
+        });
+
+        tok = result.token;
+
+        sessionStorage.t = tok;
+
+        $('pw').value = '';
+
+        load();
+
+    } catch(e) {
+
+        alert(e.message);
+
+    }
+
+}
+
+
+// ADMIN LOGOUT
+
+function logout() {
+
+    tok = '';
+
+    sessionStorage.removeItem('t');
+
+    $('dash').classList.add('hide');
+
+    $('login').classList.remove('hide');
+
+    $('pw').value = '';
+
+}
+
+
+// ADMIN DASHBOARD
+
+async function load() {
+
+    try {
+
+        const s = await api('/api/admin/stats');
+
+        const l = await api(
+            '/api/admin/complaints?status=' +
+            encodeURIComponent($('fs').value) +
+            '&category=' +
+            encodeURIComponent($('fc').value)
+        );
+
+        $('login').classList.add('hide');
+
+        $('dash').classList.remove('hide');
+
+
+        // STATISTICS
+
+        $('stats').innerHTML = [
+
+            ['Total',s.total],
+
+            ['Pending',s.pending],
+
+            ['In progress',s.inProgress],
+
+            ['Resolved',s.resolved],
+
+            ['Overdue',s.overdue],
+
+            ['Urgent open',s.high]
+
+        ].map(([a,b]) => `
+
+            <div class="card stat">
+
+                <b>${b}</b>
+
+                ${a}
+
+            </div>
+
+        `).join('');
+
+
+        // CATEGORY ANALYTICS
+
+        const m = Math.max(
+            1,
+            ...Object.values(s.byCategory)
+        );
+
+        $('bars').innerHTML =
+            '<b>Complaints by Category</b>' +
+
+            Object.entries(s.byCategory).map(([k,v]) => `
+
+                <div class="mu">${E(k)} (${v})</div>
+
+                <div class="bar"
+                    style="width:${v/m*100}%">
+                </div>
+
+            `).join('');
+
+
+        // ADMIN COMPLAINT MANAGEMENT
+
+        $('al').innerHTML = l.map(c => `
+
+            <div class="card">
+
+                ${head(c)}
+
+                <span class="mu">
+                    👍 ${c.upvotes} · SLA ${c.slaHours} hours
+                </span>
+
+                <p>${E(c.description)}</p>
+
+                <b>Previous Progress Updates</b>
+
+                ${tl(c)}
+
+                <div class="row">
+
+                    <select id="s${c.id}">
+
+                        ${[
+                            'PENDING',
+                            'IN_PROGRESS',
+                            'RESOLVED'
+                        ].map(x => `
+
+                            <option
+                                ${x === c.status ? 'selected' : ''}>
+                                ${x}
+                            </option>
+
+                        `).join('')}
+
+                    </select>
+
+                    <input
+                        id="n${c.id}"
+                        placeholder="Add progress remark">
+
+                    <button class="p"
+                        onclick="upd('${c.id}')">
+                        Update
+                    </button>
+
+                </div>
+
+            </div>
+
+        `).join('') || `
+            <div class="card empty">
+                No complaints found.
+            </div>
+        `;
+
+    } catch(e) {
+
+        tok = '';
+
+        sessionStorage.removeItem('t');
+
+        $('login').classList.remove('hide');
+
+        $('dash').classList.add('hide');
+
+        console.error('Admin dashboard error:',e);
+
+        alert('Admin dashboard could not load: ' + e.message);
+
+    }
+
+}
+
+
+// ADMIN STATUS UPDATE
+
+async function upd(id) {
+
+    try {
+
+        const status = $('s'+id).value;
+
+        const note = $('n'+id).value;
+
+        await api('/api/admin/update', {
+            id,
+            status,
+            note
+        });
+
+        alert('Complaint status updated successfully!');
+
+        await load();
+
+    } catch(e) {
+
+        alert('Update failed: ' + e.message);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
+
